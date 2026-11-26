@@ -6,10 +6,15 @@ import "./landing/landingmain.css";
 import LandingNav from "./landing/LandingNav";
 import { RailLine, RailContainer, FadeUp, SectionLabel, CornerBracket } from "./landing/LandingHelpers";
 
-const BACKEND_UPLOAD_URL =
-  typeof window !== "undefined" && window.location.hostname.endsWith("bharath.codes")
-    ? "https://api.deployx.bharath.codes"
-    : "http://localhost:3000";
+const IS_PROD =
+  typeof window !== "undefined" && window.location.hostname.endsWith("bharathships.me");
+
+const BACKEND_UPLOAD_URL = IS_PROD
+  ? "https://api.deployx.bharathships.me"
+  : "http://localhost:3000";
+
+const getDeployedUrl = (id: string) =>
+  IS_PROD ? `https://${id}.bharathships.me/` : `http://${id}.localhost:3001/`;
 
 export function Landing() {
   const [repoUrl, setRepoUrl] = useState("");
@@ -305,7 +310,7 @@ export function Landing() {
                               ✓ Build finished. Deployed successfully to production!
                             </p>
                             <p style={{ fontFamily: "var(--font-mono)", fontSize: "clamp(10px, 2.5vw, 12px)", color: "var(--green)" }}>
-                              ↗ URL: http://{uploadId}.bharath.codes/
+                              ↗ URL: {getDeployedUrl(uploadId)}
                             </p>
                           </>
                         )}
@@ -379,7 +384,7 @@ export function Landing() {
                           <input
                             readOnly
                             type="url"
-                            value={`http://${uploadId}.bharath.codes/`}
+                            value={getDeployedUrl(uploadId)}
                             onClick={(e) => e.currentTarget.select()}
                             style={{
                               background: "rgba(0, 0, 0, 0.4)",
@@ -399,7 +404,7 @@ export function Landing() {
                         </div>
 
                         <motion.a
-                          href={`http://${uploadId}.bharath.codes/`}
+                          href={getDeployedUrl(uploadId)}
                           target="_blank"
                           rel="noopener noreferrer"
                           whileHover={{ scale: 1.02 }}
