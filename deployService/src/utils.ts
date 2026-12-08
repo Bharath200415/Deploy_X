@@ -1,8 +1,10 @@
 import { spawn } from "child_process";
 import path from "path";
 
-export function buildProject(id: string, onLog: (log: string) => void) {
-    const projectDir = path.join(__dirname, `output/${id}`);
+export function buildProject(id: string, onLog: (log: string) => void, rootDir = "") {
+    const projectDir = rootDir
+        ? path.join(__dirname, "output", id, rootDir)
+        : path.join(__dirname, "output", id);
 
     return new Promise<void>((resolve, reject) => {
         const install = spawn('npm', ['install'], { cwd: projectDir, shell: true });
@@ -59,5 +61,4 @@ export function buildProject(id: string, onLog: (log: string) => void) {
             });
         });
     });
-
 }

@@ -119,6 +119,15 @@ BUCKET=vercel-clone
 REDIS_URL=redis://127.0.0.1:6379
 ```
 
+For GitHub OAuth & repository browsing in `uploadService/.env`, also configure a [GitHub OAuth App](https://github.com/settings/developers) with Authorization callback URL `http://localhost:3000/auth/github/callback`:
+
+```env
+GITHUB_CLIENT_ID=your_github_oauth_client_id
+GITHUB_CLIENT_SECRET=your_github_oauth_client_secret
+FRONTEND_URL=http://localhost:5173
+BACKEND_URL=http://localhost:3000
+```
+
 ---
 
 ### Step 3: Boot Backend Services

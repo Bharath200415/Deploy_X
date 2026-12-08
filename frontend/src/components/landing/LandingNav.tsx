@@ -1,15 +1,26 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Link } from "react-router-dom";
+import { fetchCurrentUser, type GitHubUser } from "../../lib/api";
 
 export default function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [user, setUser] = useState<GitHubUser | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
     window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+
+    let cancelled = false;
+    fetchCurrentUser().then((current) => {
+      if (!cancelled) setUser(current);
+    });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
@@ -39,8 +50,8 @@ export default function LandingNav() {
         }}
       >
         {/* Logo */}
-        <a
-          href="/"
+        <Link
+          to="/"
           onClick={() => setIsOpen(false)}
           style={{
             display: "flex",
@@ -56,16 +67,6 @@ export default function LandingNav() {
             transition={{ duration: 0.5, delay: 0.15, type: "spring" }}
             style={{ display: "inline-flex" }}
           >
-            {/* <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-              <rect width="28" height="28" rx="7" fill="var(--primary)" />
-              <path
-                d="M7 14L11 18L21 8"
-                stroke="#000"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg> */}
             <svg width="32" height="32" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="1000" height="1000" rx="118" fill="#C084FC" />
               <path d="M103 543.626C282.622 665.324 335.773 721.493 487.988 832.074C585.02 727.929 621.388 664.154 678.727 543.626C515.04 543.626 549.846 543.626 390.863 543.626C231.881 543.626 262.924 543.626 103 543.626Z" fill="black" />
@@ -82,11 +83,6 @@ export default function LandingNav() {
               <path d="M884.81 467.427C889.899 471.231 890.196 478.756 885.422 482.949L487.987 832.075L487.752 190.609C487.749 182.374 497.143 177.665 503.739 182.595L884.81 467.427Z" fill="black" />
               <path d="M746.05 483.842L571.758 637.818L571.801 352.848L746.05 483.842Z" fill="#C084FC" />
             </svg>
-
-
-
-
-
           </motion.span>
           <span
             style={{
@@ -99,7 +95,7 @@ export default function LandingNav() {
           >
             DeployX
           </span>
-        </a>
+        </Link>
 
         {/* Nav Links (desktop) */}
         <div
@@ -119,7 +115,7 @@ export default function LandingNav() {
           {["Features", "Architecture", "Comparison", "FAQ", "GitHub"].map((item) => (
             <a
               key={item}
-              href={`#${item.toLowerCase()}`}
+              href={`/#${item.toLowerCase()}`}
               style={{
                 padding: "6px 10px",
                 borderRadius: 4,
@@ -144,22 +140,22 @@ export default function LandingNav() {
 
         {/* CTA Buttons (desktop) */}
         <div className="desktop-only" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <a
-            href="/login"
+          <Link
+            to="/login"
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 6,
+              gap: 8,
               border: "none",
               borderRadius: 6,
               boxShadow: "0 32px 64px -16px #0006, 0 16px 32px -8px #0006, 0 8px 16px -4px #0004, 0 4px 8px -2px #0004, 0 -8px 16px -1px #0003, 0 2px 4px -1px #0004, 0 0 0 1px #000, inset 0 0 0 1px #ffffff14, inset 0 1px #fff3",
-              padding: "7px 14px",
+              padding: user ? "5px 12px 5px 6px" : "7px 14px",
               fontSize: 12,
               fontWeight: 500,
               color: "var(--text-secondary)",
               textDecoration: "none",
               transition: "all 0.2s",
-              fontFamily: "var(--font-body)",
+              fontFamily: user ? "var(--font-mono)" : "var(--font-body)",
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.color = "var(--text-primary)";
@@ -168,11 +164,24 @@ export default function LandingNav() {
               e.currentTarget.style.color = "var(--text-secondary)";
             }}
           >
-            Sign in
-            <svg viewBox="0 0 16 16" fill="none" style={{ width: 14, height: 14 }}>
-              <path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
+            {user ? (
+              <>
+                <img
+                  src={user.avatarUrl}
+                  alt={user.login}
+                  style={{ width: 20, height: 20, borderRadius: "50%" }}
+                />
+                <span>@{user.login}</span>
+              </>
+            ) : (
+              <>
+                Sign in
+                <svg viewBox="0 0 16 16" fill="none" style={{ width: 14, height: 14 }}>
+                  <path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </>
+            )}
+          </Link>
           <Link
             to="/deploy"
             style={{
@@ -267,7 +276,7 @@ export default function LandingNav() {
               {["Features", "Architecture", "Comparison", "FAQ", "GitHub"].map((item) => (
                 <a
                   key={item}
-                  href={`#${item.toLowerCase()}`}
+                  href={`/#${item.toLowerCase()}`}
                   onClick={() => setIsOpen(false)}
                   style={{
                     fontFamily: "var(--font-mono)",
@@ -284,8 +293,8 @@ export default function LandingNav() {
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 8 }}>
-              <a
-                href="/login"
+              <Link
+                to="/login"
                 onClick={() => setIsOpen(false)}
                 style={{
                   display: "flex",
@@ -303,11 +312,11 @@ export default function LandingNav() {
                   fontFamily: "var(--font-body)",
                 }}
               >
-                Sign in
+                {user ? `@${user.login}` : "Sign in"}
                 <svg viewBox="0 0 16 16" fill="none" style={{ width: 14, height: 14 }}>
                   <path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-              </a>
+              </Link>
               <Link
                 to="/deploy"
                 onClick={() => setIsOpen(false)}
